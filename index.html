@@ -786,12 +786,29 @@ header.top{display:none!important}
 }
 </style>
 
+
+
 <style>
-/* v3.2 — desloca os corredores para a direita, liberando a área da marca */
+/* v3.4 — enquadramento horizontal aprovado pelo usuário */
 .couple-photo{
-  object-position: 12% 39%!important;
+  object-position:center 39%!important;
 }
 @media(max-width:650px){
-  .couple-photo{object-position:12% 43%!important}
+  .couple-photo{object-position:center 43%!important}
+}
+</style>
+
+<style>
+/* v3.5 — foto original como fonte, corte panorâmico fiel e uma única camada */
+.photo-hero{
+  background-image:none!important;
+  background-color:#f8f4e9!important;
+}
+.couple-photo{
+  object-fit:cover!important;
+  object-position:center center!important;
+}
+@media(max-width:650px){
+  .couple-photo{object-position:center center!important}
 }
 </style>
