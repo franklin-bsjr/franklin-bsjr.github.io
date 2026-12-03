@@ -355,6 +355,9 @@ body{background:var(--cream);color:var(--ink)}
 <style>
 </style>
 <style>#consistency{display:block;height:auto;border-bottom:0} .workout .day{white-space:nowrap;font-size:9px}</style>
+<style>
+#dashboard .d28{margin:16px 0;color:#29352a} .d28 h2{font-size:clamp(15px,2.8vw,22px);margin:14px 0 9px}.d28-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.d28-head small,.d28-panel>small{color:#77796e;font-size:12px}.d28-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.d28-metrics article{background:#e9eedc;border-radius:16px;padding:12px 10px;min-width:0}.d28-metrics article:first-child{background:#f7e6df}.d28-metrics span,.d28-person small,.d28-total small{display:block;font-size:11px;color:#6e7166}.d28-metrics strong{display:block;font-size:clamp(19px,4vw,30px);margin-top:5px}.d28-person{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 48px;align-items:center;gap:8px;background:#fffdf9;border:1px solid #e8e2d8;border-radius:16px;padding:12px 9px;margin:7px 0}.d28-person strong{font-size:clamp(12px,2.4vw,18px);display:block}.d28-person-name{display:flex;align-items:center;gap:7px}.d28-avatar{border-radius:50%;background:var(--runner);color:white;width:32px;height:32px;display:grid;place-items:center;flex-shrink:0;font-weight:bold}.d28-ring{width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--runner) var(--progress),#ece8df 0);display:grid;place-items:center}.d28-ring b{background:#fffdf9;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:10px}.d28-switch{display:flex;background:#eeeae2;border-radius:20px;padding:3px;gap:2px}.d28-switch button{border:0;background:transparent;border-radius:16px;padding:7px 10px;font-size:12px;color:#485244;cursor:pointer}.d28-switch button[aria-pressed=true]{background:#688451;color:white}.d28-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}.d28-panel{background:#fffdf9;border:1px solid #e8e2d8;border-radius:18px;padding:12px;min-width:0}.d28-panel h3{font-size:14px;margin:0 0 8px}.d28-total{padding:9px 0;border-bottom:1px solid #eee8df}.d28-total strong{font-size:21px}.d28-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;margin:8px 0}.d28-legend span{white-space:nowrap}@media(max-width:550px){.d28-grid{grid-template-columns:1fr}.d28-person{grid-template-columns:1fr 1fr 1fr 44px;gap:6px}.d28-person-name{grid-column:1/-1}.d28-person small{font-size:10px}.d28-panel #couple28{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.d28-total strong{font-size:16px}.d28-metrics article{padding:10px 7px}}
+</style>
 </head>
 <body>
 <div id="authGate"><div class="authbox">
@@ -401,24 +404,12 @@ body{background:var(--cream);color:var(--ink)}
     <article class="goal-card goal-neutral"><div class="goal-icon">◎</div><div><span class="label">Progresso do projeto</span><strong id="projectPercent">0%</strong><small id="progressLabel">0 de 78 treinos</small><div class="mini-progress"><i id="heroProgress"></i></div></div></article>
     <article class="goal-card goal-coral"><div class="goal-icon">♡</div><div><span class="label">Meta do casal</span><strong>≥ 90%</strong><small>de consistência</small></div></article>
   </div>
-  <div class="weekly-shell">
-    <div class="weekly-heading"><div class="weekly-heading-title"><span class="weekly-calendar">▦</span><div><h2>Semana atual</h2><small id="weekLabel">Semana 1 de 26</small></div></div><span class="planned-chip"><b id="plannedKm">29 km</b> planejados</span></div>
-    <div class="weekly-card">
-    <div class="weekly-ring"><div><strong id="doneKm">0 km</strong><span>realizados</span></div></div>
-    <div class="weekly-stat"><span>Ritmo-alvo</span><strong>7:06 <small>/km</small></strong></div>
-    <div class="weekly-stat"><span>Volume semanal</span><strong><b id="heroVolume">0 km</b><small> / <span id="weeklyPlannedInline">29</span> km</small></strong></div>
-    <div class="weekly-stat"><span>Treinos</span><strong id="doneCount">0 / 3</strong></div>
-    </div>
-  </div>
-  <div class="dashboard-grid">
-    <article class="data-card"><div class="card-heading"><span class="chart-icon">▥</span><h3>Evolução do volume</h3><small>8 semanas</small></div><div id="consistency" class="volume-chart"></div></article>
-    <article class="data-card couple-data">
-      <div class="card-heading"><span class="heart-icon">♡</span><h3>Quilometragem do casal</h3></div>
-      <div class="runner-line"><span class="runner-avatar franklin">F</span><div class="runner-info"><strong id="franklinName">Franklin</strong><div class="runner-bar"><i id="franklinBar"></i></div></div><b id="franklinKm">0 km</b></div>
-      <div class="runner-line"><span class="runner-avatar amanda">A</span><div class="runner-info"><strong id="amandaName">Amanda</strong><div class="runner-bar"><i id="amandaBar"></i></div></div><b id="amandaKm">0 km</b></div>
-      <div class="couple-total"><span>♥ &nbsp;Total do casal</span><strong id="coupleTotal">0 km</strong></div>
-      <p class="hint" id="coupleHint">Os resultados compartilhados aparecerão aqui quando os dois estiverem no grupo.</p>
-    </article>
+  <div class="d28">
+    <div class="d28-head"><h2>Desempenho da semana</h2><small id="weekLabel"></small></div>
+    <div class="d28-metrics"><article><span>Volume planejado</span><strong id="plannedKm"></strong></article><article><span>Volume realizado</span><strong id="doneKm"></strong></article><article><span>Conclusão</span><strong id="weeklyCompletion"></strong></article></div>
+    <h2>Desempenho individual</h2><div id="individual28"></div>
+    <div class="d28-head d28-evolution"><h2>Evolução conjunta</h2><div class="d28-switch" aria-label="Indicador do gráfico"><button type="button" data-metric="distance" aria-pressed="true">Distância</button><button type="button" data-metric="pace" aria-pressed="false">Ritmo</button><button type="button" data-metric="count" aria-pressed="false">Treinos</button></div></div>
+    <div class="d28-grid"><article class="d28-panel"><small>Últimas 8 semanas</small><div id="consistency"></div></article><article class="d28-panel"><h3>♡ Juntos nesta preparação</h3><div id="couple28"></div><p class="hint" id="coupleHint"></p></article></div>
   </div>
   <div class="section-head"><h2>Próximos treinos</h2><button class="btn ghost small" data-goto="plan">Ver plano →</button></div>
   <div class="workouts" id="dashWorkouts"></div>
@@ -519,7 +510,7 @@ async function authenticate(mode){
   if(result.data.user) await activateUser(result.data.user);
 }
 async function activateUser(user){
-  currentUser=user; document.getElementById("userChip").textContent=user.user_metadata?.full_name||user.email;
+  chartPeople=[]; currentProject=null; currentUser=user; document.getElementById("userChip").textContent=user.user_metadata?.full_name||user.email;
   hideAuth();
   const {data,error}=await sb.from("training_data").select("payload").eq("user_id",user.id).maybeSingle();
   if(error){showAuth("Não foi possível carregar seus dados: "+error.message);return;}
@@ -640,8 +631,15 @@ function elapsedWeeks(now=new Date()){const sunday=new Date(now);sunday.setHours
 function calendarWeekVolume(start,payload=state){const d=new Date(start+"T12:00:00");d.setDate(d.getDate()+7);const end=d.toLocaleDateString("sv-SE");return Object.values(payload.logs||{}).reduce((sum,l)=>sum+(l.done&&l.date&&l.date>=start&&l.date<end&&Number.isFinite(Number(l.distance))?Number(l.distance):0),0)}
 function calendarWeekLabel(start){return start.slice(8,10)+"/"+start.slice(5,7)}
 function getWeekVolume(w,payload=state){const start=weekStart(w).toLocaleDateString("sv-SE"),end=weekStart(w+1).toLocaleDateString("sv-SE");return Object.entries(payload.logs||{}).reduce((a,[k,l])=>a+(l.done&&(l.date?l.date>=start&&(l.date<end||(w===26&&l.date===end)):Number(k.split("-")[0])+(payload.planVersion===26?0:2)===w)?Number(l.distance||0):0),0)}
-let chartPeople=[];
-function renderVolumeChart(){const weeks=elapsedWeeks(),el=document.getElementById("consistency");const names=["Franklin","Amanda"],colors=["#688451","#e58b78"];const own=currentUser?.user_metadata?.full_name||currentUser?.email||"";const series=names.map(n=>{const p=chartPeople.find(p=>p.name.toLowerCase().includes(n.toLowerCase()));const payload=own.toLowerCase().includes(n.toLowerCase())?state:p?.payload;return payload?weeks.map(w=>calendarWeekVolume(w,payload)):null});const max=Math.max(10,...series.flatMap(v=>v||[]));const x=i=>42+i* (300/Math.max(1,weeks.length-1)),y=v=>100-v/max*80;el.innerHTML=`<svg viewBox="0 0 360 125" role="img" aria-label="Volume semanal em km" style="width:100%;height:auto;display:block">${[0,.5,1].map(t=>`<path d="M42 ${y(max*t)} H342" stroke="#e9e2d8"/><text x="35" y="${y(max*t)+3}" text-anchor="end" font-size="10" fill="#777">${fmtKm(max*t)}</text>`).join("")}${weeks.map((w,i)=>`<text x="${x(i)}" y="116" text-anchor="middle" font-size="9" fill="#777">${calendarWeekLabel(w)}</text>`).join("")}${series.map((v,j)=>v?`<polyline points="${v.map((n,i)=>`${x(i)},${y(n)}`).join(" ")}" fill="none" stroke="${colors[j]}" stroke-width="2.5"/>${v.map((n,i)=>`<circle cx="${x(i)}" cy="${y(n)}" r="3" fill="${colors[j]}"><title>${names[j]}: ${fmtKm(n)} km</title></circle>`).join("")}`:"").join("")}</svg><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:10px">${names.map((n,i)=>`<span style="color:${colors[i]};white-space:nowrap">● ${n}${series[i]?"":" (sem dados)"}</span>`).join("")}</div>`;}
+let chartPeople=[], metric28="distance";
+const names28=["Franklin","Amanda"], colors28=["#688451","#e58b78"];
+function date28(d){return d.toLocaleDateString("sv-SE")}
+function shift28(start,days){const d=new Date(start+"T12:00:00");d.setDate(d.getDate()+days);return date28(d)}
+function stats28(payload,start,end){if(!payload)return null;const runs=Object.values(payload.logs||{}).filter(l=>l.done&&l.date&&l.date>=start&&l.date<end&&l.date<=date28(new Date()));const km=runs.reduce((a,l)=>a+Math.max(0,Number(l.distance)||0),0);const timed=runs.filter(l=>Number(l.distance)>0&&durationSecs(l.time)>0);const secs=timed.reduce((a,l)=>a+durationSecs(l.time),0), timedKm=timed.reduce((a,l)=>a+Number(l.distance),0);return {km,count:runs.length,secs,pace:timedKm?secs/timedKm:null}}
+function payloads28(){const own=(currentUser?.user_metadata?.full_name||currentUser?.email||"").toLowerCase();return names28.map(n=>{const p=chartPeople.find(p=>p.name.toLowerCase().includes(n.toLowerCase()));return own.includes(n.toLowerCase())?state:p?.payload||null})}
+function renderVolumeChart(){const weeks=elapsedWeeks(),payloads=payloads28(),el=document.getElementById("consistency");const series=payloads.map(p=>p?weeks.map(w=>{const v=stats28(p,w,shift28(w,7));return metric28==="pace"?v.pace:metric28==="count"?v.count:v.km}):null);const vals=series.flatMap(v=>v||[]).filter(v=>v!==null);const max=metric28==="pace"?Math.max(60,Math.ceil(Math.max(0,...vals)/60)*60):Math.max(metric28==="count"?2:10,Math.ceil(Math.max(0,...vals)/(metric28==="count"?2:10))*(metric28==="count"?2:10));const x=i=>46+i*300/7,y=v=>130-v/max*110;const label=v=>metric28==="pace"?fmtPace(1,v):fmtKm(v)+(metric28==="distance"?" km":"");el.innerHTML=`<div class="d28-legend">${names28.map((n,i)=>`<span style="color:${colors28[i]}">● ${n}${payloads[i]?"":" (sem dados)"}</span>`).join("")}</div><svg viewBox="0 0 365 155" role="img" aria-label="Evolução semanal" style="width:100%;display:block">${[0,.25,.5,.75,1].map(t=>`<path d="M46 ${y(max*t)} H346" stroke="#e9e2d8"/><text x="42" y="${y(max*t)+3}" text-anchor="end" font-size="9" fill="#777">${label(max*t)}</text>`).join("")}${weeks.map((w,i)=>`<text x="${x(i)}" y="147" text-anchor="middle" font-size="9" fill="#777">${calendarWeekLabel(w)}</text>`).join("")}${series.map((v,j)=>{if(!v)return "";let segments=[],seg=[];v.forEach((n,i)=>{if(n===null){if(seg.length)segments.push(seg);seg=[]}else seg.push([i,n])});if(seg.length)segments.push(seg);return segments.map(seg=>{const points=seg.map(([i,n])=>`${x(i)},${y(n)}`).join(" ");return `<polygon points="${x(seg[0][0])},130 ${points} ${x(seg.at(-1)[0])},130" fill="${colors28[j]}" opacity=".12"/><polyline points="${points}" fill="none" stroke="${colors28[j]}" stroke-width="2.5"/>${seg.map(([i,n])=>`<circle cx="${x(i)}" cy="${y(n)}" r="3" fill="#fffdf9" stroke="${colors28[j]}" stroke-width="2"><title>${names28[j]}: ${label(n)}</title></circle>`).join("")}`}).join("")}).join("")}</svg>`;}
+function renderPeople28(){const payloads=payloads28(),start=elapsedWeeks().at(-1),end=shift28(start,7),planned=totalPlanned(currentWeek()),started=start>=START;document.getElementById("individual28").innerHTML=names28.map((n,i)=>{const p=payloads[i],v=stats28(p,start,end),prior=stats28(p,shift28(start,-28),start),avg=prior?prior.km/4:0,change=v&&avg?Math.round((v.km/avg-1)*100):null,pc=v&&started&&planned?Math.round(v.km/planned*100):null;return `<article class="d28-person" style="--runner:${colors28[i]}"><div class="d28-person-name"><span class="d28-avatar">${n[0]}</span><strong>${n}</strong></div><div><strong>${v?fmtKm(v.km)+" km":"—"}</strong><small>esta semana</small></div><div><strong>${v?.pace?fmtPace(1,v.pace):"—"}</strong><small>ritmo médio</small></div><div><strong>${change===null?"—":(change>0?"+":"")+change+"%"}</strong><small>vs. 4 sem.</small></div><div class="d28-ring" style="--progress:${Math.min(100,pc||0)}%"><b>${pc===null?"—":pc+"%"}</b></div></article>`}).join("");const totals=payloads.map(p=>stats28(p,START,"2027-06-07")).filter(Boolean),sum=k=>totals.reduce((a,v)=>a+v[k],0),mins=Math.floor(sum("secs")/60);document.getElementById("couple28").innerHTML=`<div class="d28-total"><strong>${fmtKm(sum("km"))} km</strong><small>percorridos</small></div><div class="d28-total"><strong>${sum("count")}</strong><small>treinos realizados</small></div><div class="d28-total"><strong>${Math.floor(mins/60)}h ${String(mins%60).padStart(2,"0")}min</strong><small>tempo registrado</small></div>`;document.getElementById("coupleHint").textContent=payloads.every(Boolean)?"Desde 06/12/2026":"Dados disponíveis · aguardando participante";renderVolumeChart()}
+document.querySelectorAll(".d28-switch button").forEach(b=>b.addEventListener("click",()=>{metric28=b.dataset.metric;document.querySelectorAll(".d28-switch button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderVolumeChart()}));
 
 function setTab(tab){activeTab=tab;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===tab));document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));if(tab==="plan")renderPlan();if(tab==="history")renderHistory();if(tab==="settings")fillSettings();if(tab==="project")renderProject();if(tab==="dashboard")renderCoupleDashboard()}
 function workoutCard(w,i,compact=false){let p=PLAN[w-1][i],l=state.logs[workoutId(w,i)],done=l&&l.done,d=l?.date||fixedDate(w,i);let status=done?"Concluído":(w===currentWeek()&&i===0&&!weekLogs(w).length)?"Próximo":"Pendente";let hasDistance=l&&l.distance!=null&&l.distance!==""&&Number.isFinite(Number(l.distance));let distanceText=n=>Number(n).toLocaleString("pt-BR",{maximumFractionDigits:3});return `<div class="workout${hasDistance?" with-result":""}" data-workout="${w}-${i}"><div class="day">${DAYS[i]}<b>${p[0]===42.195?"42":fmtKm(p[0])}<small style="font-size:.6em">km</small></b></div><div><h3>${p[1]}</h3><p>${d?new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit"})+" · ":""}${p[2]}</p></div>${hasDistance?`<div class="workout-result"><span class="status ${done?"done":status==="Próximo"?"next":""}">${done?"✓ "+status:status}</span><span class="result-planned">Proposto: <strong>${distanceText(p[0])} km</strong></span><span class="result-dot" aria-hidden="true">•</span><span class="result-actual">Realizado: <strong>${distanceText(l.distance)} km</strong></span></div>`:`<span class="status ${done?"done":status==="Próximo"?"next":""}">${done?"✓ "+status:status}</span>`}</div>`}
@@ -650,15 +648,13 @@ function renderDashboard(){
   const all=Object.values(state.logs).filter(x=>x.done).length,percent=Math.round(all/78*100);
   document.getElementById("weekLabel").textContent="Semana "+w+" de 26";
   document.getElementById("plannedKm").textContent=fmtKm(planned)+" km";
-  document.getElementById("weeklyPlannedInline").textContent=fmtKm(planned);
   document.getElementById("doneKm").textContent=fmtKm(done)+" km";
-  document.getElementById("heroVolume").textContent=fmtKm(done)+" km";
-  document.getElementById("doneCount").textContent=count+" / 3";
+  document.getElementById("weeklyCompletion").textContent=planned?Math.round(done/planned*100)+"%":"—";
   document.getElementById("heroProgress").style.width=percent+"%";
   document.getElementById("projectPercent").textContent=percent+"%";
   document.getElementById("progressLabel").textContent=all+" de 78 treinos concluídos";
   document.getElementById("dashWorkouts").innerHTML=PLAN[w-1].map((_,i)=>workoutCard(w,i,true)).join("");
-  renderVolumeChart();
+  renderPeople28();
   renderCoupleDashboard();
   const raceDate=state.settings.raceDate||"2027-06-06",race=new Date(raceDate+"T12:00:00");
   const today=new Date();today.setHours(0,0,0,0);
@@ -672,23 +668,12 @@ function renderDashboard(){
   document.getElementById("nextLongText").textContent="Semana "+nw+" · "+PLAN[nw-1][2][1];
 }
 async function renderCoupleDashboard(){
-  if(!currentProject||!sb)return;
-  const hint=document.getElementById("coupleHint");
+  if(!currentProject||!sb){chartPeople=[];renderPeople28();return;}
+  const uid=currentUser?.id, pid=currentProject.id;
   const {data,error}=await sb.rpc("get_marathon_project_results");
-  if(error){hint.textContent="Não foi possível atualizar os dados compartilhados.";return;}
-  const people=(data||[]).map(m=>({name:m.display_name||"Participante",payload:m.payload||{}}));
-  chartPeople=people;renderVolumeChart();
-  const franklin=people.find(p=>/franklin/i.test(p.name)),amanda=people.find(p=>/amanda/i.test(p.name));
-  const totalKm=person=>Object.values(person?.payload?.logs||{}).filter(x=>x.done).reduce((a,x)=>a+Number(x.distance||0),0);
-  const fkm=totalKm(franklin),akm=totalKm(amanda),max=Math.max(fkm,akm,1);
-  document.getElementById("franklinName").textContent=franklin?.name||"Franklin";
-  document.getElementById("amandaName").textContent=amanda?.name||"Amanda";
-  document.getElementById("franklinKm").textContent=fmtKm(fkm)+" km";
-  document.getElementById("amandaKm").textContent=fmtKm(akm)+" km";
-  document.getElementById("franklinBar").style.width=(fkm/max*100)+"%";
-  document.getElementById("amandaBar").style.width=(akm/max*100)+"%";
-  document.getElementById("coupleTotal").textContent=fmtKm(fkm+akm)+" km";
-  hint.textContent=people.length===2?"Resultados sincronizados entre Franklin e Amanda.":"Aguardando a entrada do segundo participante.";
+  if(uid!==currentUser?.id||pid!==currentProject?.id)return;
+  if(error){document.getElementById("coupleHint").textContent="Não foi possível atualizar os dados compartilhados.";return;}
+  chartPeople=(data||[]).map(m=>({name:m.display_name||"Participante",payload:m.user_id===uid?state:m.payload}));renderPeople28();
 }
 function renderPlan(){document.getElementById("weekStrip").innerHTML=PLAN.map((_,i)=>`<button class="week-pill ${selectedWeek===i+1?"active":""}" data-week="${i+1}">S${String(i+1).padStart(2,"0")}</button>`).join("");let p=phase(selectedWeek);document.getElementById("phaseName").textContent=p[2];document.getElementById("phaseHint").textContent=p[3];document.getElementById("weekTotal").textContent=fmtKm(totalPlanned(selectedWeek))+" km";document.getElementById("planWorkouts").innerHTML=PLAN[selectedWeek-1].map((_,i)=>workoutCard(selectedWeek,i)).join("")}
 function renderHistory(){let entries=Object.entries(state.logs).filter(([k,v])=>v.done).sort((a,b)=>(b[1].date||"").localeCompare(a[1].date||""));let km=entries.reduce((a,[k,v])=>a+Number(v.distance||0),0),secs=entries.reduce((a,[k,v])=>a+durationSecs(v.time),0);document.getElementById("totalKm").textContent=fmtKm(km);document.getElementById("totalRuns").textContent=entries.length;document.getElementById("avgPace").textContent=fmtPace(km,secs);let w=currentWeek();document.getElementById("historyBars").innerHTML=elapsedWeeks().map(ww=>{let v=calendarWeekVolume(ww);return `<div class="barrow"><span style="width:42px;white-space:nowrap">${calendarWeekLabel(ww)}</span><div class="bar"><i style="width:${Math.min(100,v/35*100)}%"></i></div><b>${fmtKm(v)} km</b></div>`}).join("");document.getElementById("historyRows").innerHTML=entries.length?entries.map(([k,v])=>{let [ww,ii]=k.split("-").map(Number);return `<tr><td>${v.date?new Date(v.date+"T12:00:00").toLocaleDateString("pt-BR"):"Semana "+ww}</td><td>${PLAN[ww-1][ii][1]}</td><td>${fmtKm(v.distance)} km</td><td>${v.time||"—"}</td><td>${fmtPace(v.distance,durationSecs(v.time))}</td></tr>`}).join(""):`<tr><td colspan="5" class="muted">Nenhuma corrida registrada ainda.</td></tr>`;document.getElementById("strengthList").innerHTML=state.strength.length?state.strength.slice().reverse().map(x=>`<div class="workout"><div class="day">FORÇA</div><div><h3>${x.type}</h3><p>${x.date} · ${x.notes||"Sem observações"}</p></div><span class="status done">Registrado</span></div>`).join(""):`<div class="empty">Registre suas sessões de musculação para acompanhar a consistência.</div>`}
@@ -713,7 +698,7 @@ document.getElementById("createGroupBtn").onclick=createGroup;
 document.getElementById("joinGroupBtn").onclick=joinGroup;
 document.getElementById("refreshSharedBtn").onclick=refreshShared;
 document.getElementById("copyInviteBtn").onclick=()=>navigator.clipboard?.writeText(currentProject?.invite_code||"");
-document.getElementById("signOutBtn").onclick=async()=>{await sb?.auth.signOut();currentUser=null;currentProject=null;showAuth("Você saiu da sua conta.")};
+document.getElementById("signOutBtn").onclick=async()=>{await sb?.auth.signOut();currentUser=null;currentProject=null;chartPeople=[];showAuth("Você saiu da sua conta.")};
 if(!cloudReady){showAuth("Antes de usar o login, configure o Supabase seguindo o arquivo LEIA-ME.");}
 else {sb.auth.getSession().then(({data})=>{if(data.session)activateUser(data.session.user);else showAuth()});sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session&&!currentUser)activateUser(session.user);if(event==="SIGNED_OUT"){currentUser=null;showAuth()}});}
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
