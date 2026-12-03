@@ -354,6 +354,7 @@ body{background:var(--cream);color:var(--ink)}
 
 <style>
 </style>
+<style>#consistency{display:block;height:auto;border-bottom:0} .workout .day{white-space:nowrap;font-size:9px}</style>
 </head>
 <body>
 <div id="authGate"><div class="authbox">
@@ -397,11 +398,11 @@ body{background:var(--cream);color:var(--ink)}
   </div>
   <div class="goal-row">
     <article class="goal-card goal-green"><div class="goal-icon">♧</div><div><span class="label">Meta da prova</span><strong>42,195 km</strong><small>Sub 5h · 7:06/km</small></div></article>
-    <article class="goal-card goal-neutral"><div class="goal-icon">◎</div><div><span class="label">Progresso do projeto</span><strong id="projectPercent">0%</strong><small id="progressLabel">0 de 72 treinos</small><div class="mini-progress"><i id="heroProgress"></i></div></div></article>
+    <article class="goal-card goal-neutral"><div class="goal-icon">◎</div><div><span class="label">Progresso do projeto</span><strong id="projectPercent">0%</strong><small id="progressLabel">0 de 78 treinos</small><div class="mini-progress"><i id="heroProgress"></i></div></div></article>
     <article class="goal-card goal-coral"><div class="goal-icon">♡</div><div><span class="label">Meta do casal</span><strong>≥ 90%</strong><small>de consistência</small></div></article>
   </div>
   <div class="weekly-shell">
-    <div class="weekly-heading"><div class="weekly-heading-title"><span class="weekly-calendar">▦</span><div><h2>Semana atual</h2><small id="weekLabel">Semana 1 de 24</small></div></div><span class="planned-chip"><b id="plannedKm">29 km</b> planejados</span></div>
+    <div class="weekly-heading"><div class="weekly-heading-title"><span class="weekly-calendar">▦</span><div><h2>Semana atual</h2><small id="weekLabel">Semana 1 de 26</small></div></div><span class="planned-chip"><b id="plannedKm">29 km</b> planejados</span></div>
     <div class="weekly-card">
     <div class="weekly-ring"><div><strong id="doneKm">0 km</strong><span>realizados</span></div></div>
     <div class="weekly-stat"><span>Ritmo-alvo</span><strong>7:06 <small>/km</small></strong></div>
@@ -426,7 +427,7 @@ body{background:var(--cream);color:var(--ink)}
 </section>
 
 <section id="plan" class="view">
-  <div class="section-head"><div><div class="eyebrow">Training calendar</div><h2>Plano de 24 semanas</h2></div><span class="small muted">3 corridas / semana</span></div>
+  <div class="section-head"><div><div class="eyebrow">Training calendar</div><h2>Plano de 26 semanas</h2></div><span class="small muted">3 corridas / semana</span></div>
   <div class="week-strip" id="weekStrip"></div>
   <div class="card" style="margin:8px 0 14px"><div class="row" style="display:flex;justify-content:space-between;gap:10px"><div><div class="label">Fase</div><strong id="phaseName">Construção da base</strong></div><div style="text-align:right"><div class="label">Volume previsto</div><strong id="weekTotal">29 km</strong></div></div><p class="hint" id="phaseHint" style="margin-bottom:0"></p></div>
   <div class="workouts" id="planWorkouts"></div>
@@ -471,7 +472,7 @@ body{background:var(--cream);color:var(--ink)}
     <div class="field"><label>Nome da prova (opcional)</label><input id="raceName" placeholder="Maratona de Porto Alegre" value="Maratona de Porto Alegre"></div>
     <div class="field"><label>Meta de tempo</label><input value="04:59:00" id="goalTime" placeholder="04:59:00"></div>
     <button class="btn primary" id="saveSettings">Salvar configurações</button>
-    <p class="hint">Ao definir a data, o app posiciona a semana 24 na semana da prova. A primeira semana começa 23 semanas antes. O calendário usa a semana de segunda a domingo.</p>
+    <p class="hint">Preparação de 06/12/2026 a 05/06/2027, em semanas de domingo a sábado. Maratona em 06/06/2027.</p>
   </div>
   <div class="section-head"><h2>Dados e privacidade</h2></div>
   <div class="card">
@@ -529,6 +530,7 @@ async function activateUser(user){
     const {error:upErr}=await sb.from("training_data").upsert({user_id:user.id,payload:state,display_name:user.user_metadata?.full_name||user.email},{onConflict:"user_id"});
     if(upErr){showAuth("Falha ao migrar os registros locais: "+upErr.message);return;}
   }
+  state=migratePlan(state);
   state.settings.raceDate="2027-06-06";
   state.settings.raceName="Maratona de Porto Alegre";
   await persistCloud();
@@ -572,7 +574,7 @@ async function refreshShared(){
     const pl=person.payload||{},runs=Object.values(pl.logs||{}).filter(x=>x.done),km=runs.reduce((a,x)=>a+Number(x.distance||0),0);
     const recent=runs.filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date))[0];
     const name=person.display_name||"Participante";
-    const runRows=Object.entries(pl.logs||{}).filter(([k,v])=>v.done).sort((a,b)=>(b[1].date||"").localeCompare(a[1].date||"")).map(([key,v])=>{const [w,i]=key.split("-").map(Number),label=PLAN[w-1]?.[i]?.[1]||"Corrida";return `<tr><td>${v.date?new Date(v.date+"T12:00:00").toLocaleDateString("pt-BR"):"—"}</td><td>${escapeHtml(label)}</td><td>${fmtKm(v.distance)} km</td><td>${escapeHtml(v.time||"—")}</td><td>${fmtPace(v.distance,durationSecs(v.time))}</td></tr>`}).join("");
+    const runRows=Object.entries(pl.logs||{}).filter(([k,v])=>v.done).sort((a,b)=>(b[1].date||"").localeCompare(a[1].date||"")).map(([key,v])=>{const [w,i]=key.split("-").map(Number),label=PLAN[w-1+(pl.planVersion===26?0:2)]?.[i]?.[1]||"Corrida";return `<tr><td>${v.date?new Date(v.date+"T12:00:00").toLocaleDateString("pt-BR"):"—"}</td><td>${escapeHtml(label)}</td><td>${fmtKm(v.distance)} km</td><td>${escapeHtml(v.time||"—")}</td><td>${fmtPace(v.distance,durationSecs(v.time))}</td></tr>`}).join("");
     const strengthCount=(pl.strength||[]).length;
     return `<div class="card" style="margin:9px 0"><div class="membercard" style="margin:0;padding:0;border:0;background:none"><div><strong>${escapeHtml(name)} ${person.id===currentUser.id?'<span class="tag">VOCÊ</span>':""}</strong><span class="hint">${runs.length} corridas · ${strengthCount} sessões de força · ${recent?.date?new Date(recent.date+"T12:00:00").toLocaleDateString("pt-BR"):"Sem corrida recente"}</span></div><div class="memberstats"><strong>${fmtKm(km)} km</strong><br>total registrado</div></div><details style="margin-top:12px"><summary class="small">Ver histórico de corridas</summary><div class="tablewrap" style="margin-top:10px"><table class="table"><thead><tr><th>Data</th><th>Treino</th><th>Distância</th><th>Tempo</th><th>Ritmo</th></tr></thead><tbody>${runRows||'<tr><td colspan="5">Nenhuma corrida registrada.</td></tr>'}</tbody></table></div></details></div>`;
   }).join("")||'<div class="empty">Ainda não há participantes.</div>';
@@ -580,7 +582,9 @@ async function refreshShared(){
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 const PLAN = [
-[[7,"Leve","Corrida confortável, conversa fácil."],[8,"Ritmo leve + acelerações","Inclua 4 acelerações de 20 s, sem sprint."],[14,"Longão","Ritmo confortável; foco em terminar bem."]],
+[[6,"Leve","Corrida confortável."],[7,"Leve","Corrida confortável."],[12,"Longão","Ritmo fácil."]],
+[[7,"Leve","Corrida confortável."],[7,"Leve + acelerações","4 acelerações curtas."],[13,"Longão","Ritmo confortável."]],
+[[5,"Prova de 5 km","Corrida de 5 km em 20/12/2026."],[8,"Ritmo leve + acelerações","Inclua 4 acelerações de 20 s, sem sprint."],[14,"Longão","Ritmo confortável; foco em terminar bem."]],
 [[8,"Leve","Corrida confortável."],[8,"Ritmo moderado","Inclua 3 × 5 min moderados, com recuperação leve."],[16,"Longão","Hidrate-se e mantenha esforço fácil."]],
 [[8,"Leve","Corrida confortável."],[9,"Ritmo moderado","Inclua 3 × 1 km moderados, com trote de recuperação."],[17,"Longão","Sem acelerar no final." ]],
 [[7,"Leve","Semana de recuperação."],[8,"Leve + técnica","Drills leves e 4 acelerações curtas."],[13,"Longão reduzido","Ritmo fácil; priorize recuperação."]],
@@ -606,36 +610,43 @@ const PLAN = [
 [[5,"Soltura","Muito leve."],[4,"Soltura","Muito leve; encerre sentindo-se bem."],[42.195,"MARATONA","Dia da prova! Comece conservador e siga seu plano de hidratação e alimentação."]]
 ];
 const PHASES = [
-[1,4,"Construção da base","Consolidar rotina, correr confortável e adaptar tendões e musculatura."],
-[5,12,"Desenvolvimento de resistência","Aumentar gradualmente o volume e desenvolver resistência aeróbica."],
-[13,20,"Preparação específica","Longões, ritmo-alvo, nutrição e ensaio de estratégia de prova."],
-[21,24,"Polimento (taper)","Reduzir volume e preservar frescor para a largada."]
+[1,6,"Construção da base","Consolidar rotina, correr confortável e adaptar tendões e musculatura."],
+[7,14,"Desenvolvimento de resistência","Aumentar gradualmente o volume e desenvolver resistência aeróbica."],
+[15,22,"Preparação específica","Longões, ritmo-alvo, nutrição e ensaio de estratégia de prova."],
+[23,26,"Polimento (taper)","Reduzir volume e preservar frescor para a largada."]
 ];
-const DAYS=["TER","QUI","DOM"];
+const DAYS=["Treino 1","Treino 2","Treino 3"];
+const START="2026-12-06";
+function migratePlan(payload){if(payload.planVersion===26)return payload;const logs={};for(const [k,v] of Object.entries(payload.logs||{})){const m=/^(\d+)-(\d+)$/.exec(k);logs[m?`${Number(m[1])+2}-${m[2]}`:k]=v;}return {...payload,logs,planVersion:26};}
 const KEY="pace_marathon_v1";
-let state=defaultState();
+let state={...defaultState(),planVersion:26};
 let selectedWeek=1, activeTab="dashboard", activeWorkout=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{settings:{raceDate:"",raceName:"",goalTime:"04:59:00"},logs:{},strength:[]}}catch(e){return {settings:{raceDate:"",raceName:"",goalTime:"04:59:00"},logs:{},strength:[]}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render();clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>persistCloud(),450)}
 function workoutId(w,d){return `${w}-${d}`}
-function weekStart(w){if(!state.settings.raceDate)return null;const race=new Date(state.settings.raceDate+"T12:00:00");const monday=new Date(race);monday.setDate(race.getDate()-((race.getDay()+6)%7));monday.setDate(monday.getDate()-(24-w)*7);return monday}
+function weekStart(w){const d=new Date(START+"T12:00:00");d.setDate(d.getDate()+(w-1)*7);return d}
 function fmtDate(d){return d?d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"Data a definir"}
-function dateFor(w,idx){const s=weekStart(w);if(!s)return "";let d=new Date(s);d.setDate(d.getDate()+[1,3,6][idx]);return d.toISOString().slice(0,10)}
+function fixedDate(w,i){return w===3&&i===0?"2026-12-20":w===26&&i===2?"2027-06-06":""}
+function dateFor(w,i){return fixedDate(w,i)||new Date().toLocaleDateString("sv-SE")}
 function fmtKm(n){return Number(n).toLocaleString("pt-BR",{maximumFractionDigits:1})}
 function durationSecs(v){if(!v)return 0;const p=v.split(":").map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:0}
 function fmtPace(km,secs){if(!km||!secs)return "—";let s=Math.round(secs/km);return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}/km`}
 function totalPlanned(w){return PLAN[w-1].reduce((a,x)=>a+x[0],0)}
 function weekLogs(w){return [0,1,2].map(i=>state.logs[workoutId(w,i)]).filter(Boolean)}
 function isDone(w,i){return !!(state.logs[workoutId(w,i)]||{}).done}
-function currentWeek(){if(!state.settings.raceDate)return 1;const start=weekStart(1),now=new Date();now.setHours(12,0,0,0);let diff=Math.floor((now-start)/604800000)+1;return Math.max(1,Math.min(24,diff))}
+function currentWeek(){if(!state.settings.raceDate)return 1;const start=weekStart(1),now=new Date();now.setHours(12,0,0,0);let diff=Math.floor((now-start)/604800000)+1;return Math.max(1,Math.min(26,diff))}
 function phase(w){return PHASES.find(p=>w>=p[0]&&w<=p[1])}
-function getWeekVolume(w){return [0,1,2].reduce((a,i)=>{let l=state.logs[workoutId(w,i)];return a+(l&&l.done?Number(l.distance||0):0)},0)}
+function elapsedWeeks(){const now=new Date();if(now<weekStart(1)&&now.toLocaleDateString("sv-SE")<START)return [];const w=currentWeek();return Array.from({length:Math.min(8,w)},(_,i)=>Math.max(1,w-7)+i)}
+function getWeekVolume(w,payload=state){const start=weekStart(w).toLocaleDateString("sv-SE"),end=weekStart(w+1).toLocaleDateString("sv-SE");return Object.entries(payload.logs||{}).reduce((a,[k,l])=>a+(l.done&&(l.date?l.date>=start&&(l.date<end||(w===26&&l.date===end)):Number(k.split("-")[0])+(payload.planVersion===26?0:2)===w)?Number(l.distance||0):0),0)}
+let chartPeople=[];
+function renderVolumeChart(){const weeks=elapsedWeeks(),el=document.getElementById("consistency");const names=["Franklin","Amanda"],colors=["#688451","#e58b78"];const own=currentUser?.user_metadata?.full_name||currentUser?.email||"";const series=names.map(n=>{const p=chartPeople.find(p=>p.name.toLowerCase().includes(n.toLowerCase()));const payload=own.toLowerCase().includes(n.toLowerCase())?state:p?.payload;return payload?weeks.map(w=>getWeekVolume(w,payload)):null});const max=Math.max(10,...series.flatMap(v=>v||[]));const x=i=>42+i* (300/Math.max(1,weeks.length-1)),y=v=>100-v/max*80;el.innerHTML=`<svg viewBox="0 0 360 125" role="img" aria-label="Volume semanal em km" style="width:100%;height:auto;display:block">${[0,.5,1].map(t=>`<path d="M42 ${y(max*t)} H342" stroke="#e9e2d8"/><text x="35" y="${y(max*t)+3}" text-anchor="end" font-size="10" fill="#777">${fmtKm(max*t)}</text>`).join("")}${weeks.map((w,i)=>`<text x="${x(i)}" y="116" text-anchor="middle" font-size="10" fill="#777">S${w}</text>`).join("")}${series.map((v,j)=>v?`<polyline points="${v.map((n,i)=>`${x(i)},${y(n)}`).join(" ")}" fill="none" stroke="${colors[j]}" stroke-width="2.5"/>${v.map((n,i)=>`<circle cx="${x(i)}" cy="${y(n)}" r="3" fill="${colors[j]}"><title>${names[j]}: ${fmtKm(n)} km</title></circle>`).join("")}`:"").join("")}</svg><div style="display:flex;justify-content:center;gap:14px;font-size:11px">${names.map((n,i)=>`<span style="color:${colors[i]}">● ${n}${series[i]?"":" (sem dados)"}</span>`).join("")}</div>${weeks.length?"":'<div class="hint">A preparação começa em 06/12.</div>'}`;}
+
 function setTab(tab){activeTab=tab;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===tab));document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));if(tab==="plan")renderPlan();if(tab==="history")renderHistory();if(tab==="settings")fillSettings();if(tab==="project")renderProject();if(tab==="dashboard")renderCoupleDashboard()}
-function workoutCard(w,i,compact=false){let p=PLAN[w-1][i],l=state.logs[workoutId(w,i)],done=l&&l.done,d=dateFor(w,i);let status=done?"Concluído":(w===currentWeek()&&i===0&&!weekLogs(w).length)?"Próximo":"Pendente";let hasDistance=l&&l.distance!=null&&l.distance!==""&&Number.isFinite(Number(l.distance));let distanceText=n=>Number(n).toLocaleString("pt-BR",{maximumFractionDigits:3});return `<div class="workout${hasDistance?" with-result":""}" data-workout="${w}-${i}"><div class="day">${DAYS[i]}<b>${p[0]===42.195?"42":fmtKm(p[0])}<small style="font-size:.6em">km</small></b></div><div><h3>${p[1]}</h3><p>${d?fmtDate(new Date(d+"T12:00:00"))+" · ":""}${p[2]}</p></div>${hasDistance?`<div class="workout-result"><span class="status ${done?"done":status==="Próximo"?"next":""}">${done?"✓ "+status:status}</span><span class="result-planned">Proposto: <strong>${distanceText(p[0])} km</strong></span><span class="result-dot" aria-hidden="true">•</span><span class="result-actual">Realizado: <strong>${distanceText(l.distance)} km</strong></span></div>`:`<span class="status ${done?"done":status==="Próximo"?"next":""}">${done?"✓ "+status:status}</span>`}</div>`}
+function workoutCard(w,i,compact=false){let p=PLAN[w-1][i],l=state.logs[workoutId(w,i)],done=l&&l.done,d=l?.date||fixedDate(w,i);let status=done?"Concluído":(w===currentWeek()&&i===0&&!weekLogs(w).length)?"Próximo":"Pendente";let hasDistance=l&&l.distance!=null&&l.distance!==""&&Number.isFinite(Number(l.distance));let distanceText=n=>Number(n).toLocaleString("pt-BR",{maximumFractionDigits:3});return `<div class="workout${hasDistance?" with-result":""}" data-workout="${w}-${i}"><div class="day">${DAYS[i]}<b>${p[0]===42.195?"42":fmtKm(p[0])}<small style="font-size:.6em">km</small></b></div><div><h3>${p[1]}</h3><p>${d?new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit"})+" · ":""}${p[2]}</p></div>${hasDistance?`<div class="workout-result"><span class="status ${done?"done":status==="Próximo"?"next":""}">${done?"✓ "+status:status}</span><span class="result-planned">Proposto: <strong>${distanceText(p[0])} km</strong></span><span class="result-dot" aria-hidden="true">•</span><span class="result-actual">Realizado: <strong>${distanceText(l.distance)} km</strong></span></div>`:`<span class="status ${done?"done":status==="Próximo"?"next":""}">${done?"✓ "+status:status}</span>`}</div>`}
 function renderDashboard(){
-  const w=currentWeek(),planned=totalPlanned(w),done=weekLogs(w).reduce((a,l)=>a+Number(l.distance||0),0),count=weekLogs(w).filter(x=>x.done).length;
-  const all=Object.values(state.logs).filter(x=>x.done).length,percent=Math.round(all/72*100);
-  document.getElementById("weekLabel").textContent="Semana "+w+" de 24";
+  const w=currentWeek(),planned=totalPlanned(w),done=getWeekVolume(w),count=weekLogs(w).filter(x=>x.done).length;
+  const all=Object.values(state.logs).filter(x=>x.done).length,percent=Math.round(all/78*100);
+  document.getElementById("weekLabel").textContent="Semana "+w+" de 26";
   document.getElementById("plannedKm").textContent=fmtKm(planned)+" km";
   document.getElementById("weeklyPlannedInline").textContent=fmtKm(planned);
   document.getElementById("doneKm").textContent=fmtKm(done)+" km";
@@ -643,12 +654,10 @@ function renderDashboard(){
   document.getElementById("doneCount").textContent=count+" / 3";
   document.getElementById("heroProgress").style.width=percent+"%";
   document.getElementById("projectPercent").textContent=percent+"%";
-  document.getElementById("progressLabel").textContent=all+" de 72 treinos concluídos";
+  document.getElementById("progressLabel").textContent=all+" de 78 treinos concluídos";
   document.getElementById("dashWorkouts").innerHTML=PLAN[w-1].map((_,i)=>workoutCard(w,i,true)).join("");
-  document.getElementById("consistency").innerHTML=Array.from({length:8},(_,j)=>{
-    const ww=Math.max(1,w-7+j),v=getWeekVolume(ww),pl=totalPlanned(ww),height=Math.max(3,Math.min(100,v/Math.max(pl,1)*100));
-    return `<div class="volume-col"><div class="volume-value">${fmtKm(v)}</div><div class="volume-track"><i style="height:${height}%"></i></div><span>S${ww}</span></div>`;
-  }).join("");
+  renderVolumeChart();
+  renderCoupleDashboard();
   const raceDate=state.settings.raceDate||"2027-06-06",race=new Date(raceDate+"T12:00:00");
   const today=new Date();today.setHours(0,0,0,0);
   const raceDay=new Date(raceDate+"T00:00:00");
@@ -656,7 +665,7 @@ function renderDashboard(){
   document.getElementById("countdown").textContent=days+" dias";
   document.getElementById("raceNameDisplay").textContent=state.settings.raceName||"Maratona de Porto Alegre";
   document.getElementById("raceDateDisplay").textContent=race.toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
-  const upcoming=PLAN.slice(w-1).findIndex(x=>x[2][0]>0),nw=Math.min(24,w+Math.max(0,upcoming));
+  const upcoming=PLAN.slice(w-1).findIndex(x=>x[2][0]>0),nw=Math.min(26,w+Math.max(0,upcoming));
   document.getElementById("nextLong").textContent=fmtKm(PLAN[nw-1][2][0])+" km";
   document.getElementById("nextLongText").textContent="Semana "+nw+" · "+PLAN[nw-1][2][1];
 }
@@ -666,6 +675,7 @@ async function renderCoupleDashboard(){
   const {data,error}=await sb.rpc("get_marathon_project_results");
   if(error){hint.textContent="Não foi possível atualizar os dados compartilhados.";return;}
   const people=(data||[]).map(m=>({name:m.display_name||"Participante",payload:m.payload||{}}));
+  chartPeople=people;renderVolumeChart();
   const franklin=people.find(p=>/franklin/i.test(p.name)),amanda=people.find(p=>/amanda/i.test(p.name));
   const totalKm=person=>Object.values(person?.payload?.logs||{}).filter(x=>x.done).reduce((a,x)=>a+Number(x.distance||0),0);
   const fkm=totalKm(franklin),akm=totalKm(amanda),max=Math.max(fkm,akm,1);
@@ -679,19 +689,19 @@ async function renderCoupleDashboard(){
   hint.textContent=people.length===2?"Resultados sincronizados entre Franklin e Amanda.":"Aguardando a entrada do segundo participante.";
 }
 function renderPlan(){document.getElementById("weekStrip").innerHTML=PLAN.map((_,i)=>`<button class="week-pill ${selectedWeek===i+1?"active":""}" data-week="${i+1}">S${String(i+1).padStart(2,"0")}</button>`).join("");let p=phase(selectedWeek);document.getElementById("phaseName").textContent=p[2];document.getElementById("phaseHint").textContent=p[3];document.getElementById("weekTotal").textContent=fmtKm(totalPlanned(selectedWeek))+" km";document.getElementById("planWorkouts").innerHTML=PLAN[selectedWeek-1].map((_,i)=>workoutCard(selectedWeek,i)).join("")}
-function renderHistory(){let entries=Object.entries(state.logs).filter(([k,v])=>v.done).sort((a,b)=>(b[1].date||"").localeCompare(a[1].date||""));let km=entries.reduce((a,[k,v])=>a+Number(v.distance||0),0),secs=entries.reduce((a,[k,v])=>a+durationSecs(v.time),0);document.getElementById("totalKm").textContent=fmtKm(km);document.getElementById("totalRuns").textContent=entries.length;document.getElementById("avgPace").textContent=fmtPace(km,secs);let w=currentWeek();document.getElementById("historyBars").innerHTML=Array.from({length:8},(_,j)=>{let ww=Math.max(1,w-7+j),v=getWeekVolume(ww);return `<div class="barrow"><span>S${ww}</span><div class="bar"><i style="width:${Math.min(100,v/35*100)}%"></i></div><b>${fmtKm(v)} km</b></div>`}).join("");document.getElementById("historyRows").innerHTML=entries.length?entries.map(([k,v])=>{let [ww,ii]=k.split("-").map(Number);return `<tr><td>${v.date?new Date(v.date+"T12:00:00").toLocaleDateString("pt-BR"):"Semana "+ww}</td><td>${PLAN[ww-1][ii][1]}</td><td>${fmtKm(v.distance)} km</td><td>${v.time||"—"}</td><td>${fmtPace(v.distance,durationSecs(v.time))}</td></tr>`}).join(""):`<tr><td colspan="5" class="muted">Nenhuma corrida registrada ainda.</td></tr>`;document.getElementById("strengthList").innerHTML=state.strength.length?state.strength.slice().reverse().map(x=>`<div class="workout"><div class="day">FORÇA</div><div><h3>${x.type}</h3><p>${x.date} · ${x.notes||"Sem observações"}</p></div><span class="status done">Registrado</span></div>`).join(""):`<div class="empty">Registre suas sessões de musculação para acompanhar a consistência.</div>`}
+function renderHistory(){let entries=Object.entries(state.logs).filter(([k,v])=>v.done).sort((a,b)=>(b[1].date||"").localeCompare(a[1].date||""));let km=entries.reduce((a,[k,v])=>a+Number(v.distance||0),0),secs=entries.reduce((a,[k,v])=>a+durationSecs(v.time),0);document.getElementById("totalKm").textContent=fmtKm(km);document.getElementById("totalRuns").textContent=entries.length;document.getElementById("avgPace").textContent=fmtPace(km,secs);let w=currentWeek();document.getElementById("historyBars").innerHTML=elapsedWeeks().map(ww=>{let v=getWeekVolume(ww);return `<div class="barrow"><span>S${ww}</span><div class="bar"><i style="width:${Math.min(100,v/35*100)}%"></i></div><b>${fmtKm(v)} km</b></div>`}).join("");document.getElementById("historyRows").innerHTML=entries.length?entries.map(([k,v])=>{let [ww,ii]=k.split("-").map(Number);return `<tr><td>${v.date?new Date(v.date+"T12:00:00").toLocaleDateString("pt-BR"):"Semana "+ww}</td><td>${PLAN[ww-1][ii][1]}</td><td>${fmtKm(v.distance)} km</td><td>${v.time||"—"}</td><td>${fmtPace(v.distance,durationSecs(v.time))}</td></tr>`}).join(""):`<tr><td colspan="5" class="muted">Nenhuma corrida registrada ainda.</td></tr>`;document.getElementById("strengthList").innerHTML=state.strength.length?state.strength.slice().reverse().map(x=>`<div class="workout"><div class="day">FORÇA</div><div><h3>${x.type}</h3><p>${x.date} · ${x.notes||"Sem observações"}</p></div><span class="status done">Registrado</span></div>`).join(""):`<div class="empty">Registre suas sessões de musculação para acompanhar a consistência.</div>`}
 function fillSettings(){document.getElementById("raceDate").value=state.settings.raceDate||"";document.getElementById("raceName").value=state.settings.raceName||"";document.getElementById("goalTime").value=state.settings.goalTime||"04:59:00"}
 function render(){renderDashboard();if(activeTab==="plan")renderPlan();if(activeTab==="history")renderHistory()}
 function openWorkout(w,i){activeWorkout={w,i};let p=PLAN[w-1][i],l=state.logs[workoutId(w,i)]||{};document.getElementById("modalTitle").textContent=`Semana ${w} · ${p[1]}`;document.getElementById("modalBody").innerHTML=`<p class="hint">Planejado: ${fmtKm(p[0])} km · ${p[2]}</p><div class="formgrid"><div class="field"><label>Distância realizada (km)</label><input id="fDistance" type="number" step="0.01" min="0" value="${l.distance??p[0]}"></div><div class="field"><label>Tempo total (hh:mm:ss)</label><input id="fTime" placeholder="01:15:00" value="${l.time||""}"></div><div class="field"><label>Frequência cardíaca média (bpm)</label><input id="fHr" type="number" min="0" value="${l.hr||""}"></div><div class="field"><label>Esforço percebido (1–10)</label><select id="fRpe">${Array.from({length:10},(_,n)=>`<option value="${n+1}" ${String(l.rpe||5)===String(n+1)?"selected":""}>${n+1}</option>`).join("")}</select></div></div><div class="field"><label>Data do treino</label><input id="fDate" type="date" value="${l.date||dateFor(w,i)}"></div><div class="field"><label>Observações</label><textarea id="fNotes" placeholder="Como se sentiu? Clima, hidratação, dores...">${l.notes||""}</textarea></div><div class="actions"><button class="btn primary" id="saveWorkout">Salvar registro</button><button class="btn" id="markDone">Marcar concluído</button>${l.done?'<button class="btn ghost" id="undoDone">Desmarcar</button>':""}<button class="btn ghost" id="deleteLog">Limpar registro</button></div>`;document.getElementById("modal").classList.add("open");document.getElementById("saveWorkout").onclick=()=>saveWorkout(false);document.getElementById("markDone").onclick=()=>saveWorkout(true);if(l.done)document.getElementById("undoDone").onclick=()=>{let k=workoutId(w,i);state.logs[k].done=false;save();closeModal()};document.getElementById("deleteLog").onclick=()=>{delete state.logs[workoutId(w,i)];save();closeModal()}}
 function saveWorkout(done){let {w,i}=activeWorkout,k=workoutId(w,i);state.logs[k]={distance:Number(document.getElementById("fDistance").value||0),time:document.getElementById("fTime").value,hr:document.getElementById("fHr").value,rpe:document.getElementById("fRpe").value,date:document.getElementById("fDate").value,notes:document.getElementById("fNotes").value,done:done||!!(state.logs[k]&&state.logs[k].done)};save();closeModal()}
 function closeModal(){document.getElementById("modal").classList.remove("open")}
 function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="pace-marathon-backup.json";a.click();URL.revokeObjectURL(a.href)}
-function importData(file){let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.settings||!x.logs)throw Error();state=x;save();alert("Backup importado.")}catch(e){alert("Arquivo inválido.")}};r.readAsText(file)}
+function importData(file){let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.settings||!x.logs)throw Error();state=migratePlan(x);save();alert("Backup importado.")}catch(e){alert("Arquivo inválido.")}};r.readAsText(file)}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>setTab(b.dataset.goto));document.getElementById("settingsBtn").onclick=()=>setTab("settings");document.getElementById("closeModal").onclick=closeModal;document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
 document.getElementById("weekStrip").onclick=e=>{let b=e.target.closest("[data-week]");if(b){selectedWeek=Number(b.dataset.week);renderPlan()}};document.addEventListener("click",e=>{let c=e.target.closest("[data-workout]");if(c){let [w,i]=c.dataset.workout.split("-").map(Number);openWorkout(w,i)}});
 document.getElementById("saveSettings").onclick=()=>{state.settings={raceDate:"2027-06-06",raceName:"Maratona de Porto Alegre",goalTime:document.getElementById("goalTime").value||"04:59:00"};save();fillSettings();alert("Configurações salvas.")};
 document.getElementById("exportBtn").onclick=exportData;document.getElementById("backupBtn").onclick=exportData;document.getElementById("restoreBtn").onclick=()=>document.getElementById("fileInput").click();document.getElementById("importBtn").onclick=()=>document.getElementById("fileInput").click();document.getElementById("fileInput").onchange=e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=""};
-document.getElementById("resetBtn").onclick=()=>{if(confirm("Apagar todos os registros deste dispositivo? Exporte um backup antes, se necessário.")){state={settings:{raceDate:"2027-06-06",raceName:"Maratona de Porto Alegre",goalTime:"04:59:00"},logs:{},strength:[]};save();fillSettings()}};
+document.getElementById("resetBtn").onclick=()=>{if(confirm("Apagar todos os registros deste dispositivo? Exporte um backup antes, se necessário.")){state={...defaultState(),planVersion:26};save();fillSettings()}};
 document.getElementById("addStrength").onclick=()=>{document.getElementById("modalTitle").textContent="Registrar musculação";document.getElementById("modalBody").innerHTML=`<div class="field"><label>Tipo de sessão</label><select id="sType"><option>Força — membros inferiores</option><option>Força — membros superiores</option><option>Core e estabilidade</option><option>Mobilidade / recuperação</option><option>Treino geral</option></select></div><div class="field"><label>Data</label><input id="sDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div class="field"><label>Observações</label><textarea id="sNotes"></textarea></div><div class="actions"><button class="btn primary" id="sSave">Salvar sessão</button></div>`;document.getElementById("modal").classList.add("open");document.getElementById("sSave").onclick=()=>{state.strength.push({type:document.getElementById("sType").value,date:document.getElementById("sDate").value,notes:document.getElementById("sNotes").value});save();closeModal()}};
 document.getElementById("settingsBtn").title="Configurações";document.getElementById("settingsBtn").onclick=()=>setTab("settings");
 fillSettings();render();
