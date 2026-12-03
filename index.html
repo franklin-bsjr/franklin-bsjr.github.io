@@ -631,7 +631,7 @@ function currentWeek(){if(!state.settings.raceDate)return 1;const start=weekStar
 function phase(w){return PHASES.find(p=>w>=p[0]&&w<=p[1])}
 function getWeekVolume(w){return [0,1,2].reduce((a,i)=>{let l=state.logs[workoutId(w,i)];return a+(l&&l.done?Number(l.distance||0):0)},0)}
 function setTab(tab){activeTab=tab;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===tab));document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));if(tab==="plan")renderPlan();if(tab==="history")renderHistory();if(tab==="settings")fillSettings();if(tab==="project")renderProject();if(tab==="dashboard")renderCoupleDashboard()}
-function workoutCard(w,i,compact=false){let p=PLAN[w-1][i],l=state.logs[workoutId(w,i)],done=l&&l.done,d=dateFor(w,i);let status=done?"Concluído":(w===currentWeek()&&i===0&&!weekLogs(w).length)?"Próximo":"Pendente";return `<div class="workout" data-workout="${w}-${i}"><div class="day">${DAYS[i]}<b>${p[0]===42.195?"42K":fmtKm(p[0])}</b></div><div><h3>${p[1]}</h3><p>${d?fmtDate(new Date(d+"T12:00:00"))+" · ":""}${p[2]}</p></div><span class="status ${done?"done":status==="Próximo"?"next":""}">${done?"✓ "+status:status}</span></div>`}
+function workoutCard(w,i,compact=false){let p=PLAN[w-1][i],l=state.logs[workoutId(w,i)],done=l&&l.done,d=dateFor(w,i);let status=done?"Concluído":(w===currentWeek()&&i===0&&!weekLogs(w).length)?"Próximo":"Pendente";let hasDistance=l&&l.distance!=null&&l.distance!==""&&Number.isFinite(Number(l.distance));let distanceText=n=>Number(n).toLocaleString("pt-BR",{maximumFractionDigits:3});return `<div class="workout${hasDistance?" with-result":""}" data-workout="${w}-${i}"><div class="day">${DAYS[i]}<b>${p[0]===42.195?"42":fmtKm(p[0])}<small style="font-size:.6em">km</small></b></div><div><h3>${p[1]}</h3><p>${d?fmtDate(new Date(d+"T12:00:00"))+" · ":""}${p[2]}</p></div>${hasDistance?`<div class="workout-result"><span class="status ${done?"done":status==="Próximo"?"next":""}">${done?"✓ "+status:status}</span><span class="result-planned">Proposto: <strong>${distanceText(p[0])} km</strong></span><span class="result-dot" aria-hidden="true">•</span><span class="result-actual">Realizado: <strong>${distanceText(l.distance)} km</strong></span></div>`:`<span class="status ${done?"done":status==="Próximo"?"next":""}">${done?"✓ "+status:status}</span>`}</div>`}
 function renderDashboard(){
   const w=currentWeek(),planned=totalPlanned(w),done=weekLogs(w).reduce((a,l)=>a+Number(l.distance||0),0),count=weekLogs(w).filter(x=>x.done).length;
   const all=Object.values(state.logs).filter(x=>x.done).length,percent=Math.round(all/72*100);
@@ -745,4 +745,13 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigato
  .hero-swoosh{left:0!important;top:132px!important;width:55%!important;height:26px!important}
  .race-count-card{width:46%!important;left:9px!important;bottom:8px!important}
 }
+
+/* v2.7.3 — comparação de distâncias apenas nos cartões com registro */
+.workout.with-result{grid-template-columns:var(--result-day-width,55px) minmax(0,1fr)}
+.workout-result{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-width:0;font-size:10px;color:#807b73}
+.workout-result .status{flex:none}
+.result-planned{border-left:1px solid #ddd5ca;padding-left:8px;white-space:nowrap}
+.result-actual{background:#e9f0df;color:#34452e;border-radius:30px;padding:6px 9px;white-space:nowrap}
+.result-dot{color:#807b73}
+@media(max-width:600px){.workout.with-result{--result-day-width:39px}.workout-result{font-size:8px;gap:4px 5px}.result-actual{padding:4px 6px}.result-planned{padding-left:5px}}
 </style>
